@@ -1,18 +1,53 @@
 [workspace]
 resolver = "2"
 members = [
-  "context-stack/context-search",
-  "context-stack/context-insert",
-  "context-stack/context-read",
-  "context-stack/context-trace",
-  "context-stack/context-trace-macros",
-  "context-stack/context-api",
+  "context-stack/crates/context-trace",
+  "context-stack/crates/context-trace-macros",
+  "context-stack/crates/context-search",
+  "context-stack/crates/context-insert",
+  "context-stack/crates/context-read",
+  "context-stack/runtime/context-telemetry",
+  "context-stack/runtime/context-api",
+  "context-stack/runtime/context-render",
+  "context-stack/runtime/context-format",
+  "context-stack/runtime/context-daemon",
+  "context-stack/legacy/context-trace-legacy",
+  "context-stack/legacy/context-search-legacy",
+  "context-stack/legacy/context-insert-legacy",
+  "context-stack/legacy/context-read-legacy",
   "context-stack/ngrams",
-  "context-stack/tools/cli/context-cli",
-  "context-stack/tools/mcp/context-mcp",
-  "context-stack/tools/http/context-http",
-  "context-stack/tools/context-editor/kernel",
-  "context-stack/tools/context-editor/sandbox-app",
+  "context-stack/tools/context-bench",
+  "context-stack/tools/context-cli",
+  "context-stack/tools/context-mcp",
+  "context-stack/tools/context-http",
+  "context-editor/kernel",
+  "context-editor/sandbox-app",
+  "memory-api/crates/memory-fixtures",
+  "memory-api/crates/memory-matrix",
+  "memory-api/tools/cli/fs-cli",
+  "memory-api/tools/mcp/fs-mcp",
+  "memory-api/crates/fs-api",
+  "tools/tracing-analyzer",
+  "tools/dungeon-crawler",
+]
+default-members = [
+  "context-stack/crates/context-trace",
+  "context-stack/crates/context-trace-macros",
+  "context-stack/crates/context-search",
+  "context-stack/crates/context-insert",
+  "context-stack/crates/context-read",
+  "context-stack/runtime/context-telemetry",
+  "context-stack/runtime/context-api",
+  "context-stack/runtime/context-render",
+  "context-stack/runtime/context-format",
+  "context-stack/runtime/context-daemon",
+  "context-stack/ngrams",
+  "context-stack/tools/context-bench",
+  "context-stack/tools/context-cli",
+  "context-stack/tools/context-mcp",
+  "context-stack/tools/context-http",
+  "context-editor/kernel",
+  "context-editor/sandbox-app",
   "memory-api/crates/memory-fixtures",
   "memory-api/crates/memory-matrix",
   "memory-api/tools/cli/fs-cli",
@@ -22,9 +57,53 @@ members = [
   "tools/dungeon-crawler",
 ]
 
+[workspace.package]
+edition = "2024"
+
+[workspace.dependencies]
+# Internal context-stack crates
+context-trace = { path = "context-stack/crates/context-trace", default-features = false }
+context-trace-macros = { path = "context-stack/crates/context-trace-macros" }
+context-search = { path = "context-stack/crates/context-search", default-features = false }
+context-insert = { path = "context-stack/crates/context-insert", default-features = false }
+context-read = { path = "context-stack/crates/context-read", default-features = false }
+context-telemetry = { path = "context-stack/runtime/context-telemetry" }
+context-api = { path = "context-stack/runtime/context-api", default-features = false }
+context-render = { path = "context-stack/runtime/context-render" }
+context-format = { path = "context-stack/runtime/context-format" }
+context-daemon = { path = "context-stack/runtime/context-daemon", default-features = false }
+context-mcp = { path = "context-stack/tools/context-mcp" }
+ngrams = { path = "context-stack/ngrams" }
+
+# Shared external crates
+bincode = "1"
+chrono = "0.4"
+clap = "4"
+fs2 = "0.4"
+itertools = "0.14"
+pretty_assertions = "1.4"
+rand = "0.9"
+rmcp = "3.12"
+schemars = "1"
+serde = "1"
+serde_json = "1"
+sha2 = "0.11"
+tempfile = "3"
+thiserror = "2"
+tokio = "1"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+ts-rs = "10"
+
 [profile.dev]
 debug = true
 opt-level = 0
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.package.context-trace-macros]
+debug = false
 
 [profile.release]
 opt-level = 2 # fast and small wasm
@@ -33,12 +112,12 @@ opt-level = 2 # fast and small wasm
 no-deps = true
 
 [patch."https://github.com/mankinskin/context-stack"]
-context-api = { path = "context-stack/context-api" }
-context-insert = { path = "context-stack/context-insert" }
-context-read = { path = "context-stack/context-read" }
-context-search = { path = "context-stack/context-search" }
-context-trace = { path = "context-stack/context-trace" }
-context-trace-macros = { path = "context-stack/context-trace-macros" }
+context-api = { path = "context-stack/runtime/context-api" }
+context-insert = { path = "context-stack/crates/context-insert" }
+context-read = { path = "context-stack/crates/context-read" }
+context-search = { path = "context-stack/crates/context-search" }
+context-trace = { path = "context-stack/crates/context-trace" }
+context-trace-macros = { path = "context-stack/crates/context-trace-macros" }
 ngrams = { path = "context-stack/ngrams" }
 
 # The published memory-fixtures remote is behind the in-tree crate (missing

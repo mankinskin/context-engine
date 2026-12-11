@@ -2,316 +2,49 @@
 skip_core_tasks = true
 default_to_workspace = false
 
-# ── Viewer default ports (override with PORT env var when launching) ──────────
-[env]
-LOG_VIEWER_PORT    = "3000"
-DOC_VIEWER_PORT    = "3001"
-TICKET_VIEWER_PORT = "3002"
-SPEC_VIEWER_PORT   = "4002"
-
 [tasks.verify]
 description = "Verify fresh-clone bootstrap prerequisites"
 command = "bash"
-args = ["tools/verify-bootstrap.sh"]
+args = ["scripts/verify-bootstrap.sh"]
 
 # ─────────────────────────────────────────────────────────────────────────────
-# build-all — single target that compiles every deployable tool binary and
-# every viewer frontend artifact.  Use this to verify nothing is broken after
-# a cross-cutting change.
+# build-all — compiles the deployable native binaries in this superproject.
 #
 #   cargo make build-all
-#
-# Individual sub-targets can be run independently:
-#   cargo make build-native-tools   — all Rust CLI/HTTP/MCP/viewer binaries
-#   cargo make build-all-frontends  — all Vite + Trunk frontend bundles
 # ─────────────────────────────────────────────────────────────────────────────
 
 [tasks.build-all]
-description = "Build all native tool binaries AND all viewer frontend artifacts"
+description = "Build all native tool binaries in this workspace"
 dependencies = [
   "build-native-tools",
-  "build-all-frontends",
 ]
 
-# ── Native (Rust) binaries ────────────────────────────────────────────────────
-
 [tasks.build-native-tools]
-description = "Build every deployable Rust binary (CLI, HTTP, MCP, viewers, utilities)"
+description = "Build every deployable Rust binary (CLI, HTTP, MCP, utilities)"
 dependencies = [
   "build-cli-tools",
   "build-http-tools",
   "build-mcp-tools",
-  "build-viewers",
-  "build-install-ctl",
   "build-misc-tools",
 ]
 
 [tasks.build-cli-tools]
-description = "Build context-cli, spec-cli, ticket, and audit-cli (release)"
+description = "Build context-cli and fs-cli (release)"
 command = "cargo"
-args = ["build", "--release", "-p", "context-cli", "-p", "spec-cli", "-p", "ticket", "-p", "audit-cli", "--features", "ticket/cli"]
+args = ["build", "--release", "-p", "context-cli", "-p", "fs-cli"]
 
 [tasks.build-http-tools]
-description = "Build context-http, spec-http, and ticket (release)"
+description = "Build context-http (release)"
 command = "cargo"
-args = ["build", "--release", "-p", "context-http", "-p", "spec-http", "-p", "ticket", "--features", "ticket/http"]
+args = ["build", "--release", "-p", "context-http"]
 
 [tasks.build-mcp-tools]
-description = "Build context-mcp, spec-mcp, ticket, and audit-mcp (release)"
+description = "Build context-mcp and fs-mcp (release)"
 command = "cargo"
-args = ["build", "--release", "-p", "context-mcp", "-p", "spec-mcp", "-p", "ticket", "-p", "audit-mcp", "--features", "ticket/mcp"]
-
-[tasks.build-install-ctl]
-description = "Verify the installed install-ctl lifecycle manager"
-command = "install-ctl"
-args = ["--help"]
+args = ["build", "--release", "-p", "context-mcp", "-p", "fs-mcp"]
 
 [tasks.build-misc-tools]
 description = "Build tracing-analyzer (release)"
 command = "cargo"
 args = ["build", "--release", "-p", "tracing-analyzer"]
-
-# ── Viewer frontend artifacts (Vite + Trunk WASM) ────────────────────────────
-
-[tasks.build-all-frontends]
-description = "Build all viewer frontend bundles (Vite for doc/log, Trunk/WASM for ticket/spec)"
-dependencies = [
-  "build-frontend-doc-viewer",
-  "build-frontend-log-viewer",
-  "build-frontend-ticket-viewer",
-  "build-frontend-spec-viewer",
-]
-
-[tasks.build-frontend-doc-viewer]
-description = "Build the doc-viewer Vite frontend"
-command = "install-ctl"
-args = ["viewer", "build", "doc-viewer"]
-
-[tasks.build-frontend-log-viewer]
-description = "Build the log-viewer Vite frontend"
-command = "install-ctl"
-args = ["viewer", "build", "log-viewer"]
-
-[tasks.build-frontend-ticket-viewer]
-description = "Build the ticket-viewer Trunk/Dioxus frontend"
-command = "install-ctl"
-args = ["viewer", "build", "ticket-viewer"]
-
-[tasks.build-frontend-spec-viewer]
-description = "Build the spec-viewer Trunk/Dioxus frontend"
-command = "install-ctl"
-args = ["viewer", "build", "spec-viewer"]
-
-
-# All viewer tasks use install-ctl as their runtime.
-# ─────────────────────────────────────────────────────────────────────────────
-
-[tasks.install-install-ctl]
-description = "Install workflow tooling with the public workflow-tools bootstrap"
-command = "bash"
-args = ["-lc", "echo 'Run the commit-pinned workflow-tools install.sh bootstrap before invoking this task.' >&2; exit 1"]
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Build — compile viewer server binaries in release mode only.
-# Frontend artifacts are NOT built here; use start-* tasks for that.
-# ─────────────────────────────────────────────────────────────────────────────
-
-[tasks.build-viewers]
-description = "Build all viewer server binaries (release)"
-dependencies = [
-  "build-doc-viewer",
-  "build-log-viewer",
-  "build-ticket-viewer",
-  "build-spec-viewer",
-]
-
-[tasks.build-doc-viewer]
-description = "Build the doc-viewer server binary (release)"
-command = "cargo"
-args = ["build", "--release", "-p", "doc-viewer"]
-
-[tasks.build-log-viewer]
-description = "Build the log-viewer server binary (release)"
-command = "cargo"
-args = ["build", "--release", "-p", "log-viewer"]
-
-[tasks.build-ticket-viewer]
-description = "Build the ticket-viewer server binary (release)"
-command = "cargo"
-args = ["build", "--release", "-p", "ticket-viewer"]
-
-[tasks.build-spec-viewer]
-description = "Build the spec-viewer server binary (release)"
-command = "cargo"
-args = ["build", "--release", "-p", "spec-viewer"]
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Install — install viewer server binaries to ~/.cargo/bin via install-ctl.
-# ─────────────────────────────────────────────────────────────────────────────
-
-[tasks.install-viewers]
-description = "Install all viewer server binaries to ~/.cargo/bin"
-dependencies = [
-  "install-doc-viewer",
-  "install-log-viewer",
-  "install-ticket-viewer",
-  "install-spec-viewer",
-]
-
-[tasks.install-doc-viewer]
-description = "Install doc-viewer to ~/.cargo/bin"
-command = "install-ctl"
-args = ["viewer", "install", "doc-viewer"]
-
-[tasks.install-log-viewer]
-description = "Install log-viewer to ~/.cargo/bin"
-command = "install-ctl"
-args = ["viewer", "install", "log-viewer"]
-
-[tasks.install-ticket-viewer]
-description = "Install ticket-viewer to ~/.cargo/bin"
-command = "install-ctl"
-args = ["viewer", "install", "ticket-viewer"]
-
-[tasks.install-spec-viewer]
-description = "Install spec-viewer to ~/.cargo/bin"
-command = "install-ctl"
-args = ["viewer", "install", "spec-viewer"]
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Start — build frontend artifacts, auto-install the server binary if not
-# already in ~/.cargo/bin, then launch it directly.
-# To force a reinstall after source changes: cargo make install-<viewer>
-# Override the port: PORT=4010 cargo make start-spec-viewer
-# ─────────────────────────────────────────────────────────────────────────────
-
-[tasks.start-doc-viewer]
-description = "Build frontend, auto-install if needed, start doc-viewer on port ${DOC_VIEWER_PORT}"
-command = "install-ctl"
-args = ["start", "doc-viewer"]
-
-[tasks.start-log-viewer]
-description = "Build frontend, auto-install if needed, start log-viewer on port ${LOG_VIEWER_PORT}"
-command = "install-ctl"
-args = ["start", "log-viewer"]
-
-[tasks.start-ticket-viewer]
-description = "Build frontend, auto-install if needed, start ticket-viewer on port ${TICKET_VIEWER_PORT}"
-command = "install-ctl"
-args = ["start", "ticket-viewer"]
-
-[tasks.start-spec-viewer]
-description = "Build frontend, auto-install if needed, start spec-viewer on port ${SPEC_VIEWER_PORT}"
-command = "install-ctl"
-args = ["start", "spec-viewer"]
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Stop — detect and kill the viewer server listening on its port.
-# Prints process details and the manual kill command if auto-kill fails.
-# ─────────────────────────────────────────────────────────────────────────────
-
-[tasks.stop-doc-viewer]
-description = "Stop the doc-viewer server (kills process on port ${DOC_VIEWER_PORT})"
-command = "install-ctl"
-args = ["viewer", "stop", "doc-viewer"]
-
-[tasks.stop-log-viewer]
-description = "Stop the log-viewer server (kills process on port ${LOG_VIEWER_PORT})"
-command = "install-ctl"
-args = ["viewer", "stop", "log-viewer"]
-
-[tasks.stop-ticket-viewer]
-description = "Stop the ticket-viewer server (kills process on port ${TICKET_VIEWER_PORT})"
-command = "install-ctl"
-args = ["viewer", "stop", "ticket-viewer"]
-
-[tasks.stop-spec-viewer]
-description = "Stop the spec-viewer server (kills process on port ${SPEC_VIEWER_PORT})"
-command = "install-ctl"
-args = ["viewer", "stop", "spec-viewer"]
-
-[tasks.stop-viewers]
-description = "Stop all running viewer servers"
-dependencies = [
-  "stop-doc-viewer",
-  "stop-log-viewer",
-  "stop-ticket-viewer",
-  "stop-spec-viewer",
-]
-
-# ─────────────────────────────────────────────────────────────────────────────
-# TypeScript type generation — replaces scripts/generate-types.sh
-# Generates ts-rs bindings from Rust crates, then builds @context-engine/types.
-# ─────────────────────────────────────────────────────────────────────────────
-
-[tasks.gen-types]
-description = "Generate TypeScript types from Rust ts-rs exports and build the npm package"
-command = "install-ctl"
-args = ["viewer", "task", "gen-types"]
-
-# ─────────────────────────────────────────────────────────────────────────────
-# VS Code extension — replaces ticket-vscode/build-and-install.sh
-# ─────────────────────────────────────────────────────────────────────────────
-
-[tasks.build-vscode-ext]
-description = "Compile the ticket-vscode extension TypeScript (npm run compile)"
-command = "install-ctl"
-args = ["viewer", "build", "ticket-vscode"]
-
-[tasks.install-vscode-ext]
-description = "Compile and install ticket-vscode into the VS Code extensions directory"
-command = "install-ctl"
-args = ["viewer", "install", "ticket-vscode"]
-
-# ─────────────────────────────────────────────────────────────────────────────
-# E2E tests — viewer-specific Playwright entrypoints.
-#
-# Shared managed viewer suites now live under:
-#   viewer-api/viewer-api/frontend/dioxus/e2e/shared
-#
-# Spec-viewer release E2E runs from:
-#   memory-viewers/spec-viewer/frontend/dioxus
-#   npm run test:e2e:release
-#
-# Doc-viewer shared smoke runs from:
-#   memory-viewers/doc-viewer/e2e
-#   npm test
-#
-# Log-viewer shared smoke runs from:
-#   memory-viewers/log-viewer/e2e
-#   npm run test:managed
-#
-# Ticket-viewer release E2E still runs from:
-#   memory-viewers/ticket-viewer/frontend/dioxus
-#   npm run test:e2e:release
-#
-#   cargo make e2e-install   — npm install for spec/doc/log viewer suites
-#   cargo make test-e2e      — run spec/doc/log viewer suites sequentially
-# ─────────────────────────────────────────────────────────────────────────────
-
-[tasks.e2e-install]
-description = "Install npm dependencies for the spec/doc/log viewer E2E suites"
-command = "cmd"
-args = ["/c", "pushd memory-viewers/spec-viewer/frontend/dioxus && npm install && popd && pushd tools/viewer/doc-viewer/e2e && npm install && popd && pushd tools/viewer/log-viewer/e2e && npm install && popd"]
-
-[tasks.e2e-install.linux]
-command = "bash"
-args = ["-lc", "pushd memory-viewers/spec-viewer/frontend/dioxus >/dev/null && npm install && popd >/dev/null && pushd memory-viewers/doc-viewer/e2e >/dev/null && npm install && popd >/dev/null && pushd memory-viewers/log-viewer/e2e >/dev/null && npm install && popd >/dev/null"]
-
-[tasks.e2e-install.mac]
-command = "bash"
-args = ["-lc", "pushd memory-viewers/spec-viewer/frontend/dioxus >/dev/null && npm install && popd >/dev/null && pushd memory-viewers/doc-viewer/e2e >/dev/null && npm install && popd >/dev/null && pushd memory-viewers/log-viewer/e2e >/dev/null && npm install && popd >/dev/null"]
-
-[tasks.test-e2e]
-description = "Run Playwright E2E tests for spec-viewer plus shared doc/log smoke suites"
-command = "cmd"
-args = ["/c", "pushd memory-viewers/spec-viewer/frontend/dioxus && npm run test:e2e:release && popd && pushd tools/viewer/doc-viewer/e2e && npm test && popd && pushd tools/viewer/log-viewer/e2e && npm run test:managed && popd"]
-
-[tasks.test-e2e.linux]
-command = "bash"
-args = ["-lc", "pushd memory-viewers/spec-viewer/frontend/dioxus >/dev/null && npm run test:e2e:release && popd >/dev/null && pushd memory-viewers/doc-viewer/e2e >/dev/null && npm test && popd >/dev/null && pushd memory-viewers/log-viewer/e2e >/dev/null && npm run test:managed && popd >/dev/null"]
-
-[tasks.test-e2e.mac]
-command = "bash"
-args = ["-lc", "pushd memory-viewers/spec-viewer/frontend/dioxus >/dev/null && npm run test:e2e:release && popd >/dev/null && pushd memory-viewers/doc-viewer/e2e >/dev/null && npm test && popd >/dev/null && pushd memory-viewers/log-viewer/e2e >/dev/null && npm run test:managed && popd >/dev/null"]
 

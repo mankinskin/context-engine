@@ -6,9 +6,9 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 target="$script_dir/verify-bootstrap.sh"
 fail=0
 
-# The required-store policy must match STORE_MARKERS in discovery.rs exactly,
+# The required-store policy must match the active .workflow-tools/ domain stores,
 # and must not require the absent `.doc` store.
-expected_stores=(.ticket .spec .rule .audit .session .test .feedback)
+expected_stores=(.workflow-tools/ticket .workflow-tools/spec .workflow-tools/session .workflow-tools/test)
 stores_line="$(grep -m1 '^stores=(' "$target")"
 for store in "${expected_stores[@]}"; do
   if [[ "$stores_line" != *"$store"* ]]; then

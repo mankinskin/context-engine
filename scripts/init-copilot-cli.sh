@@ -2,6 +2,7 @@
 set -euo pipefail
 set -x
 
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 copilot_instructions="$repo_root/.github/copilot-instructions.md"
 # `copilot init` launches a full nested Copilot CLI session that edits this
 # file (spending AI credits and taking minutes) every time it runs. Only run
@@ -12,7 +13,7 @@ if command -v copilot >/dev/null 2>&1; then
     if [[ ! -f "$copilot_instructions" ]] || [[ "$(wc -l < "$copilot_instructions")" -lt 20 ]]; then
         copilot init
     else
-        echo "init.sh: skipping 'copilot init' — $copilot_instructions already looks populated (use 'copilot init' manually to refresh it)"
+        echo "init-copilot-cli.sh: skipping 'copilot init' — $copilot_instructions already looks populated (use 'copilot init' manually to refresh it)"
     fi
 fi
 
@@ -21,4 +22,4 @@ fi
 # explicitly so this automated bootstrap step never blocks on the script's
 # interactive install-mode prompt (run sync-copilot-surfaces.sh directly,
 # with no --mode, to be asked and to opt into --mode=symlink or --mode=copy).
-# bash "$repo_root/tools/install/sync-copilot-surfaces.sh" --mode=auto
+# bash "$repo_root/scripts/install/sync-copilot-surfaces.sh" --mode=auto

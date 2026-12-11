@@ -18,12 +18,12 @@ Cargo.lock text eol=lf
 # registry mirror and on each session's own worktree branch; a typed merge
 # driver (workflow-tools/session/crates/session-record-merge) reconciles them
 # instead of leaving conflict markers. Configured via
-# `git config merge.session-record.*` in setup_git.sh.
-.session/sessions/**/session.json merge=session-record
-.session/sessions/**/transcript.json merge=session-record
-.session/sessions/**/events.json merge=session-record
+# `git config merge.session-record.*` in scripts/setup_git.sh.
+.workflow-tools/session/sessions/**/session.json merge=session-record
+.workflow-tools/session/sessions/**/transcript.json merge=session-record
+.workflow-tools/session/sessions/**/events.json merge=session-record
 
 # Ticket manifests and append-only revisions are reconciled structurally by
 # the ticket driver. Part files retain Git's normal fail-closed merge behavior.
-.ticket/tickets/**/ticket.toml merge=ticket-record
-.ticket/tickets/**/history.ndjson merge=ticket-record
+.workflow-tools/ticket/tickets/**/ticket.toml merge=ticket-record
+.workflow-tools/ticket/tickets/**/history.ndjson merge=ticket-record

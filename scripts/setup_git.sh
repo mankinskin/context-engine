@@ -2,7 +2,7 @@
 set -euo pipefail
 set -x
 
-repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo_root"
 
 # Keep index normalization independent of machine-wide Windows Git defaults.
@@ -42,6 +42,6 @@ if ! git submodule update --init --recursive; then
     git submodule update --init --recursive
 fi
 
-bash tools/repair-submodule-worktrees.sh
+bash scripts/repair-submodule-worktrees.sh
 
-bash tools/checkout-submodule-branches.sh
+bash scripts/checkout-submodule-branches.sh

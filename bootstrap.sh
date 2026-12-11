@@ -11,11 +11,11 @@ repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cd "$repo_root"
 
 steps=(
-    "Git submodules|bash setup_git.sh"
-    "Developer dependencies|./install-deps.sh"
-    "Repository tools + MCP servers|./install-tools.sh --mcp"
-    "Workspace stores + Copilot CLI surfaces|bash init.sh"
-    "Bootstrap verification|bash tools/verify-bootstrap.sh"
+    "Git submodules|bash scripts/setup_git.sh"
+    "Developer dependencies|./scripts/install-deps.sh"
+    "Repository tools + MCP servers|./scripts/install-tools.sh --mcp"
+    "Workspace stores + Copilot CLI surfaces|bash scripts/init.sh"
+    "Bootstrap verification|bash scripts/verify-bootstrap.sh"
 )
 
 failed_step=""

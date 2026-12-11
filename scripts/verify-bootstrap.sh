@@ -24,13 +24,11 @@ else
   cargo_bin_dir="${CARGO_HOME:-$HOME/.cargo}/bin"
 fi
 binaries=(
-  audit compact-terminal compact-terminal-mcp context-cli context-mcp doc-viewer
-  audit-mcp feedback feedback-mcp fs fs-mcp install-ctl log-viewer mcp-toolmon peek
-  peek-mcp rule rule-mcp session session-capture-hook session-mcp spec spec-mcp
-  spec-viewer test test-mcp ticket ticket-mcp ticket-viewer worktree-ctl
+  audit audit-mcp context-cli context-mcp feedback feedback-mcp install-ctl
+  mcp-toolmon peek peek-mcp session session-capture-hook session-mcp
+  spec spec-mcp test test-mcp ticket ticket-mcp
 )
-# Kept in sync with STORE_MARKERS in workflow-tools/memory-kernel/src/discovery.rs.
-stores=(.ticket .spec .rule .audit .session .test .feedback)
+stores=(.workflow-tools/ticket .workflow-tools/spec .workflow-tools/session .workflow-tools/test)
 missing_binaries=()
 missing_stores=()
 cargo_check_failed=false
@@ -78,11 +76,11 @@ if ((${#missing_binaries[@]} > 0 || ${#missing_stores[@]} > 0)) || "$cargo_check
   printf 'Bootstrap verification failed.\n' >&2
   if ((${#missing_binaries[@]} > 0)); then
     printf 'Missing binaries: %s\n' "${missing_binaries[*]}" >&2
-    printf 'Install them with: ./install-tools.sh --mcp\n' >&2
+    printf 'Install them with: ./scripts/install-tools.sh --mcp\n' >&2
   fi
   if ((${#missing_stores[@]} > 0)); then
     printf 'Missing domain stores: %s\n' "${missing_stores[*]}" >&2
-    printf 'Initialize them with: bash init.sh\n' >&2
+    printf 'Initialize them with: bash scripts/init.sh\n' >&2
   fi
   if "$cargo_check_failed"; then
     printf 'Workspace compile failed: cargo check --workspace\n' >&2

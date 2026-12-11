@@ -3,7 +3,7 @@
 Activate once per clone:
 
 ```bash
-bash setup_git.sh
+bash scripts/setup_git.sh
 ```
 
 The setup also pins `core.autocrlf=false`, `core.eol=lf`,

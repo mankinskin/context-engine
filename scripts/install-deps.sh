@@ -2,15 +2,15 @@
 set -euo pipefail
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-repo_root=$script_dir
-common_install_helpers="$repo_root/tools/install/common.sh"
+repo_root=$(cd -- "$script_dir/.." && pwd)
+common_install_helpers="$repo_root/scripts/install/common.sh"
 
 if [[ ! -f "$common_install_helpers" ]]; then
     printf 'error: missing shared installer helpers: %s\n' "$common_install_helpers" >&2
     exit 1
 fi
 
-# shellcheck source=tools/install/common.sh
+# shellcheck source=scripts/install/common.sh
 source "$common_install_helpers"
 
 dependency_names=(
