@@ -1,0 +1,10 @@
+# Excluded local artifacts created by workflow-tools.
+local/
+.*.lock
+*.flock
+.*-lock
+*.tmp
+.*.tmp-*
+.tmp-*
+move-locks/
+scan_fingerprints.json
