@@ -1,0 +1,44 @@
+{
+  "id": "a4b7b4fd-b2d5-4a27-8c57-d9161bd45bbf",
+  "entity_id": "e7da478e-b18e-4551-a385-d39e81d09a41",
+  "source_store_root": "/home/linus/git/meta-workspace/context-engine/.workflow-tools/ticket",
+  "target_store_root": "/home/linus/git/meta-workspace/context-engine/context-editor/.workflow-tools/ticket",
+  "source_entity_path": "/home/linus/git/meta-workspace/context-engine/.workflow-tools/ticket/tickets/e7da478e-b18e-4551-a385-d39e81d09a41",
+  "destination_entity_path": "/home/linus/git/meta-workspace/context-engine/context-editor/.workflow-tools/ticket/tickets/e7da478e-b18e-4551-a385-d39e81d09a41",
+  "phase": "Validated",
+  "created_at": "2026-12-12T04:56:34.369362945Z",
+  "updated_at": "2026-12-12T04:56:34.604497680Z",
+  "steps": [
+    "created move journal",
+    "acquired source/target store locks and move entity lock",
+    "moved entity folder",
+    "scanned source store",
+    "scanned target store",
+    "validated move ownership"
+  ],
+  "rollback_steps": [
+    "rename destination entity folder back to source path",
+    "restore migrated board history rows to source store",
+    "scan source and target stores"
+  ],
+  "lock_paths": [
+    "/home/linus/git/meta-workspace/context-engine/.workflow-tools/ticket/move-locks/entity-e7da478e-b18e-4551-a385-d39e81d09a41.lock",
+    "/home/linus/git/meta-workspace/context-engine/.workflow-tools/ticket/move-locks/store.lock",
+    "/home/linus/git/meta-workspace/context-engine/context-editor/.workflow-tools/ticket/move-locks/entity-e7da478e-b18e-4551-a385-d39e81d09a41.lock",
+    "/home/linus/git/meta-workspace/context-engine/context-editor/.workflow-tools/ticket/move-locks/store.lock"
+  ],
+  "migrated_board_entries": [],
+  "rewritten_path_files": [],
+  "manual_followups": [],
+  "phase_timings_ms": {
+    "lock_acquisition_ms": 0,
+    "migrate_board_history_ms": 12,
+    "rename_entity_ms": 0,
+    "rewrite_path_refs_ms": 0,
+    "scan_source_ms": 97,
+    "scan_target_ms": 96,
+    "validate_move_ms": 25
+  },
+  "failure": null,
+  "next_recovery_step": null
+}
